@@ -53,10 +53,12 @@ services:
     <<: *ui-image
   traefik:
     container_name: cvatnova_traefik
+    image: traefik:v3.6
     ports: !override
       - "28080:8080"
     environment:
       TRAEFIK_PROVIDERS_DOCKER_NETWORK: cvatnova_cvat
+      DOCKER_API_VERSION: "1.44"
   cvat_opa:
     container_name: cvatnova_opa
   cvat_clickhouse:
