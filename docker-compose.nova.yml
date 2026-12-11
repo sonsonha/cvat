@@ -24,6 +24,12 @@ services:
   cvat_server:
     container_name: cvatnova_server
     <<: *server-image
+    labels: !override
+      traefik.enable: "true"
+      traefik.http.routers.cvatnova.rule: Host(`${CVAT_HOST:-127.0.0.1}`) && (PathPrefix(`/api/`) || PathPrefix(`/static/`) || PathPrefix(`/admin`) || PathPrefix(`/django-rq`))
+      traefik.http.routers.cvatnova.entrypoints: web
+      traefik.http.routers.cvatnova.service: cvatnova
+      traefik.http.services.cvatnova.loadbalancer.server.port: "8080"
   cvat_worker_utils:
     container_name: cvatnova_worker_utils
     <<: *server-image
@@ -51,6 +57,12 @@ services:
   cvat_ui:
     container_name: cvatnova_ui
     <<: *ui-image
+    labels: !override
+      traefik.enable: "true"
+      traefik.http.routers.cvatnova-ui.rule: Host(`${CVAT_HOST:-127.0.0.1}`)
+      traefik.http.routers.cvatnova-ui.entrypoints: web
+      traefik.http.routers.cvatnova-ui.service: cvatnova-ui
+      traefik.http.services.cvatnova-ui.loadbalancer.server.port: "80"
   traefik:
     container_name: cvatnova_traefik
     image: traefik:v3.6
@@ -58,6 +70,7 @@ services:
       - "28080:8080"
     environment:
       TRAEFIK_PROVIDERS_DOCKER_NETWORK: cvatnova_cvat
+      TRAEFIK_PROVIDERS_DOCKER_CONSTRAINTS: Label(`com.docker.compose.project`, `cvatnova`)
       DOCKER_API_VERSION: "1.44"
   cvat_opa:
     container_name: cvatnova_opa
