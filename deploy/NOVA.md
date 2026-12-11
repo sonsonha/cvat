@@ -14,6 +14,8 @@ CVAT_HOST=127.0.0.1 CVAT_VERSION=v2.41.0-nova.0 \
 # UI/API via Traefik: http://127.0.0.1:28080
 ```
 
+Smoke verified 2026-12-11: `/api/server/about` and UI return 200 (CVAT 2.41.0). Prod stack untouched.
+
 ## Push branch (needs GitHub auth on this machine)
 
 ```bash
