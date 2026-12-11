@@ -1,0 +1,67 @@
+# NOVA deploy overlay — clean fork baseline (no legacy bind-mount patches).
+# Usage:
+#   CVAT_HOST=127.0.0.1 CVAT_VERSION=v2.41.0-nova.0 \
+#   docker compose -p cvatnova -f docker-compose.yml -f docker-compose.nova.yml up -d
+#
+# Smoke Traefik: http://127.0.0.1:28080
+# Prod cutover later: stop project `cvat`, point external volumes, CVAT_HOST=100.101.19.24
+
+name: cvatnova
+
+x-server-image: &server-image
+  image: sonsonha/cvat-server:${CVAT_VERSION:-v2.41.0-nova.0}
+
+x-ui-image: &ui-image
+  image: sonsonha/cvat-ui:${CVAT_VERSION:-v2.41.0-nova.0}
+
+services:
+  cvat_db:
+    container_name: cvatnova_db
+  cvat_redis_inmem:
+    container_name: cvatnova_redis_inmem
+  cvat_redis_ondisk:
+    container_name: cvatnova_redis_ondisk
+  cvat_server:
+    container_name: cvatnova_server
+    <<: *server-image
+  cvat_worker_utils:
+    container_name: cvatnova_worker_utils
+    <<: *server-image
+  cvat_worker_import:
+    container_name: cvatnova_worker_import
+    <<: *server-image
+  cvat_worker_export:
+    container_name: cvatnova_worker_export
+    <<: *server-image
+  cvat_worker_annotation:
+    container_name: cvatnova_worker_annotation
+    <<: *server-image
+  cvat_worker_webhooks:
+    container_name: cvatnova_worker_webhooks
+    <<: *server-image
+  cvat_worker_quality_reports:
+    container_name: cvatnova_worker_quality_reports
+    <<: *server-image
+  cvat_worker_chunks:
+    container_name: cvatnova_worker_chunks
+    <<: *server-image
+  cvat_worker_consensus:
+    container_name: cvatnova_worker_consensus
+    <<: *server-image
+  cvat_ui:
+    container_name: cvatnova_ui
+    <<: *ui-image
+  traefik:
+    container_name: cvatnova_traefik
+    ports: !override
+      - "28080:8080"
+    environment:
+      TRAEFIK_PROVIDERS_DOCKER_NETWORK: cvatnova_cvat
+  cvat_opa:
+    container_name: cvatnova_opa
+  cvat_clickhouse:
+    container_name: cvatnova_clickhouse
+  cvat_vector:
+    container_name: cvatnova_vector
+  cvat_grafana:
+    container_name: cvatnova_grafana
